@@ -83,7 +83,7 @@ public class BlockerService extends AccessibilityService {
 
         if (!inReel) {             // 쇼츠/릴스 화면에 새로 들어옴
             inReel = true;
-            reelFromDm = prevScreenWasDm || dmVisible;
+            reelFromDm = prevScreenWasDm;
             allowanceToastShown = false;
             lastCountAt = 0;
         }
