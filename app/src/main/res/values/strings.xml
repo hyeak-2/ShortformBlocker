@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">숏폼 차단기</string>
+    <string name="a11y_desc">유튜브 쇼츠와 인스타그램 릴스 화면이 열리면 자동으로 뒤로 가기를 눌러 차단합니다. 화면 내용은 기기 밖으로 전송되지 않습니다.</string>
+</resources>
