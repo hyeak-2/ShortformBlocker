@@ -19,7 +19,7 @@ public class Prefs {
     static final String DEFAULT_IG =
             "clips_viewer_view_pager\nclips_viewer_container\nclips_video_container\nclips_root_layout";
     // 인스타 DM(다이렉트 메시지) 화면에 있는 뷰 ID
-    static final String DEFAULT_DM = "direct_*\nrow_thread_composer_*";
+    static final String DEFAULT_DM = "row_thread_composer_*\ndirect_thread_*";
     // 인스타 탐색 탭: 이 탭 버튼이 '선택됨' 상태이고, 검색창이 보이지만 검색 중이 아닐 때 = 탐색 피드
     static final String DEFAULT_EXPLORE_TAB = "search_tab";
     static final String DEFAULT_SEARCH_BAR = "action_bar_search_edit_text";
