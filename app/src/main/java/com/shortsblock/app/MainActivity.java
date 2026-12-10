@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
         sw(col, "릴스 차단", prefs.enabled(Prefs.IG), on -> prefs.setEnabled(Prefs.IG, on));
         sw(col, "DM으로 받은 릴스는 허용", prefs.allowDmReels(), prefs::setAllowDmReels);
         text(col, "DM 대화방에서 연 릴스는 차단하지 않고 하루 허용 시간에서도 빼지 않아요. "
-                + "그 릴스에서 다른 릴스로 계속 넘겨도, 릴스 화면을 나가기 전까지는 허용돼요.", 13, false);
+                + "거기서 다른 릴스로 넘기면 그때부터 차단돼요.", 13, false);
         idsIg = idsBox(col, "차단할 화면 ID", prefs.idsRaw(Prefs.IG));
         idsDm = idsBox(col, "DM 화면 ID (DM 릴스가 차단되면 여기를 고치세요)", prefs.dmIdsRaw());
 
