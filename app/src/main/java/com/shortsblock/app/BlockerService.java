@@ -1,6 +1,8 @@
 package com.shortsblock.app;
 
 import android.accessibilityservice.AccessibilityService;
+import android.graphics.Rect;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -38,6 +40,9 @@ public class BlockerService extends AccessibilityService {
     private boolean prevScreenWasDm = false;
     private long lastCountAt = 0;
     private boolean allowanceToastShown = false;
+    // DM에서 연 릴스: 다음 릴스로 넘겼는지 확인용
+    private int dmScrollSum = 0;
+    private int dmStartIndex = -1;
 
     @Override
     protected void onServiceConnected() {
@@ -50,6 +55,13 @@ public class BlockerService extends AccessibilityService {
         if (pkg == null) return;
         String p = pkg.toString();
         if (!p.equals(Prefs.YT) && !p.equals(Prefs.IG)) return;
+
+        // DM에서 연 릴스를 위아래로 넘겨 다른 릴스로 가면, 그때부터는 일반 릴스로 취급해 차단
+        if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED
+                && p.equals(Prefs.IG) && inReel && reelFromDm && isReelSwipe(event)) {
+            reelFromDm = false;
+        }
+
         if (pending) return;           // 이벤트가 쏟아질 때 검사를 묶어서 한 번만
         pending = true;
         handler.postDelayed(() -> { pending = false; check(); }, CHECK_DELAY_MS);
@@ -83,7 +95,9 @@ public class BlockerService extends AccessibilityService {
 
         if (!inReel) {             // 쇼츠/릴스 화면에 새로 들어옴
             inReel = true;
-            reelFromDm = prevScreenWasDm;
+            reelFromDm = prevScreenWasDm;   // 릴스 화면 자체의 공유(DM) 버튼은 무시하고 직전 화면만 본다
+            dmScrollSum = 0;
+            dmStartIndex = -1;
             allowanceToastShown = false;
             lastCountAt = 0;
         }
@@ -120,6 +134,27 @@ public class BlockerService extends AccessibilityService {
         }
 
         block(reelHit ? (p.equals(Prefs.YT) ? "쇼츠" : "릴스") : "탐색 탭");
+    }
+
+    /** 화면 대부분을 차지하는 릴스 목록이 한 칸 이상 넘어갔는지 (댓글창 같은 작은 목록은 무시) */
+    private boolean isReelSwipe(AccessibilityEvent e) {
+        AccessibilityNodeInfo src = e.getSource();
+        if (src == null) return false;
+        Rect r = new Rect();
+        src.getBoundsInScreen(r);
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        if (r.height() < screenH * 0.6) return false;
+
+        int idx = e.getFromIndex();
+        if (idx >= 0) {
+            if (dmStartIndex < 0) dmStartIndex = idx;
+            else if (idx != dmStartIndex) return true;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            int dy = e.getScrollDeltaY();
+            if (dy != -1) dmScrollSum += Math.abs(dy);
+        }
+        return dmScrollSum > screenH * 0.5;
     }
 
     /** 탐색 탭 버튼이 선택돼 있고, 위쪽 검색창이 보이는데 검색 중(입력·결과 화면)이 아니면 탐색 피드 */
